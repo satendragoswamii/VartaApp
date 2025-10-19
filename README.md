@@ -8,6 +8,20 @@
 
 ---
 
+## 🌐 Demo
+
+**Live Demo**: [https://studio-5956575145-1f0ad.web.app/login](https://studio-5956575145-1f0ad.web.app/login)
+
+Explore all features including:
+- User authentication (email/password or Google Sign-In)
+- Real-time messaging with read receipts
+- Admin dashboard with user management
+- Responsive design for desktop and mobile
+
+Note: This is a chat-only version due to storage costs. If you'd like to see file sharing features included, please consider supporting the project! 😄
+
+---
+
 ## ✨ Key Features
 
 VartaApp is a comprehensive chat solution featuring both user and admin capabilities. Users can enjoy real-time messaging with WhatsApp-like features including read receipts, typing indicators, emoji support, and message editing. The application includes a robust admin dashboard that allows administrators to manage users, send broadcast messages, and monitor all conversations. 
