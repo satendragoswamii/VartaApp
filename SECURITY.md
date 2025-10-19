@@ -1,8 +1,8 @@
-# 🔒 Security Policy
+# 🔒 Security Policy - VartaApp
 
 ## Supported Versions
 
-Below are the versions of this Chat Application currently supported with security updates:
+Below are the versions of VartaApp currently supported with security updates:
 
 | Version | Supported          |
 | -------- | ------------------ |
@@ -21,8 +21,7 @@ If you discover a **security vulnerability** (e.g., data leak, unauthorized acce
 
 Instead, report it privately through one of the following channels:
 
-📧 **rajendrabehera8116@gmail.com**  
-🔗 or message the maintainer via [LinkedIn](https://www.linkedin.com/in/behera-rajendra/)
+📧 **satendragoshwamii@gmail.com**
 
 We will:
 - Acknowledge your report within **48 hours**  
@@ -50,7 +49,8 @@ To keep users’ data and privacy safe, please:
 This project follows several best practices to ensure user safety:
 - 🔐 Authentication and authorization handled via **Firebase Auth**  
 - 🔄 Real-time data protected through **Firebase Security Rules**  
-- 🧩 Frontend built with **React + Tailwind CSS**, ensuring no direct data exposure  
+- 🧩 Frontend built with **React 19 + Vite + Tailwind CSS**, ensuring no direct data exposure  
 - 🚫 No sensitive keys or credentials are stored client-side in production  
+- 🔒 Environment variables properly managed through `.env` files
 
-Thank you for helping make this chat application secure and reliable for everyone.
+Thank you for helping make VartaApp secure and reliable for everyone.

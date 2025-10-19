@@ -8,4 +8,8 @@ export default defineConfig({
     tailwindcss(),
     react()
   ],
+  server: {
+    host: true, // This allows external connections
+    port: 5173 // You can specify a port if needed
+  }
 })

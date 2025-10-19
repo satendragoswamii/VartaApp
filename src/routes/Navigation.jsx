@@ -7,6 +7,7 @@ import Signup from '../screens/Signup';
 import Home from '../screens/Home';
 import Sidebar from '../components/Sidebar';
 import ChatsContainer from '../components/ChatsContainer';
+import AdminDashboard from '../screens/AdminDashboard';
 
 function Navigation() {
     const currentUser = useSelector((state) => state.users.currentUser);
@@ -20,6 +21,7 @@ function Navigation() {
                     (<Navigate to="/" replace />)
                     : (<ChatsContainer currentUser={currentUser} selectedUser={selectedUser} />)} />
             </Route>
+            <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/login" element={<Signin />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="*" element={<>Page not found</>} />

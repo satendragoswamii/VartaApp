@@ -8,6 +8,13 @@ export default function ChatContainer({ currentUser, selectedUser }) {
 
   // ✅ Find the chat between these two users (if it exists)
   const chatData = useMemo(() => {
+    // Handle admin chats specially
+    if (selectedUser.uid === "admin") {
+      const adminChatId = `admin_chat_${currentUser.uid}`;
+      const adminChat = chats.find(chat => chat.id === adminChatId);
+      return adminChat || null;
+    }
+    
     // First look for private chat
     const privateChat = chats.find(
       (chat) =>
@@ -27,8 +34,20 @@ export default function ChatContainer({ currentUser, selectedUser }) {
   // ✅ Decide what to render:
   if (!selectedUser?.uid) {
     return (
-      <div className="flex-1 flex flex-col justify-center items-center border rounded-lg bg-zinc-100">
-        <span>Select chat to start chatting</span>
+      <div className="flex-1 flex flex-col justify-center items-center bg-[#F8F9FA] border-l border-gray-200">
+        <div className="flex flex-col items-center text-center px-8">
+          <div className="w-64 h-64 mb-8 opacity-20">
+            <svg viewBox="0 0 303 172" width="360" preserveAspectRatio="xMidYMid meet">
+              <path fill="currentColor" fillOpacity="0.05" d="M229.5 183.5h-88.6c-7.4 0-13.4-6-13.4-13.4V58.9c0-7.4 6-13.4 13.4-13.4h88.6c7.4 0 13.4 6 13.4 13.4v111.2c0 7.4-6 13.4-13.4 13.4z"></path>
+            </svg>
+          </div>
+          <h2 className="text-3xl font-light text-gray-700 mb-2">VartaApp Web</h2>
+          <p className="text-sm text-gray-500 max-w-md">
+            Send and receive messages without keeping your phone online.
+            <br />
+            Select a chat to start messaging.
+          </p>
+        </div>
       </div>
     );
   }

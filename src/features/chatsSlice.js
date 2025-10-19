@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { addDoc, getDocs, deleteDoc, updateDoc, collection, query, where, serverTimestamp, doc } from "firebase/firestore";
+import { addDoc, getDocs, deleteDoc, updateDoc, collection, query, where, serverTimestamp, doc, arrayUnion } from "firebase/firestore";
 import { db } from "../firebase";
 
 export const createChat = createAsyncThunk(
@@ -41,23 +41,43 @@ export const createChat = createAsyncThunk(
 export const fetchUserChats = createAsyncThunk(
   "chats/fetchUserChats",
   async (currentUserUid) => {
-    // Step 1: get chats
-    const q = query(
+    if (!currentUserUid) return [];
+    
+    // Step 1: Fetch chats where user is in members array (normal chats)
+    const q1 = query(
       collection(db, "chats"),
       where("members", "array-contains", currentUserUid)
     );
-    const snapshot = await getDocs(q);
+    
+    // Step 2: Also fetch admin chats (where admin sent to this user)
+    // Admin chats have chatId format: admin_chat_{userId}
+    const adminChatId = `admin_chat_${currentUserUid}`;
+    
+    const snapshot1 = await getDocs(q1);
+    const allChatDocs = snapshot1.docs;
+    
+    // Try to fetch the admin chat document if it exists
+    try {
+      const adminChatDoc = await getDocs(
+        query(collection(db, "chats"), where("__name__", "==", adminChatId))
+      );
+      if (!adminChatDoc.empty) {
+        allChatDocs.push(...adminChatDoc.docs);
+      }
+    } catch (err) {
+      console.log("No admin chat found, continuing...");
+    }
 
-    // Step 2: for each chat, also fetch messages
+    // Step 3: For each chat, fetch messages
     const chatsWithMessages = await Promise.all(
-      snapshot.docs.map(async (docSnap) => {
+      allChatDocs.map(async (docSnap) => {
         const chatData = {
           id: docSnap.id,
           ...docSnap.data()
         };
 
-        // fetch messages subcollection
-        const messagesRef = collection(db, "chats", docSnap.id, "message");
+        // Fetch messages subcollection
+        const messagesRef = collection(db, "chats", docSnap.id, "messages");
         const messageSnap = await getDocs(messagesRef);
         const messages = messageSnap.docs.map((m) => ({
           id: m.id,
@@ -80,20 +100,22 @@ export const sendMessage = createAsyncThunk(
         senderId,
         message,
         createdAt: serverTimestamp(),
+        readBy: [senderId], // Sender has read it
+        delivered: false,
       };
 
-      // add message
-      const msgRef = await addDoc(collection(db, "chats", chatId, "message"), msgData);
+      // add message to "messages" subcollection
+      const msgRef = await addDoc(collection(db, "chats", chatId, "messages"), msgData);
 
       // update chat meta
       await updateDoc(doc(db, "chats", chatId), {
-        lastMessage: msgData,
+        lastMessage: { message, senderId, createdAt: new Date() },
         updatedAt: serverTimestamp(),
       });
 
       return {
         chatId,
-        message: { id: msgRef.id, ...msgData },
+        message: { id: msgRef.id, ...msgData, createdAt: new Date() },
       };
     } catch (err) {
       return rejectWithValue(err.message);
@@ -105,7 +127,7 @@ export const deleteMessage = createAsyncThunk(
   "chats/deleteMessage",
   async ({ chatId, messageId }, { rejectWithValue }) => {
     try {
-      const msgRef = doc(db, "chats", chatId, "message", messageId);
+      const msgRef = doc(db, "chats", chatId, "messages", messageId);
 
       await deleteDoc(msgRef);
 
@@ -120,14 +142,43 @@ export const updateMessage = createAsyncThunk(
   "chats/updateMessage",
   async ({ chatId, messageId, newText }, { rejectWithValue }) => {
     try {
-      const msgRef = doc(db, "chats", chatId, "message", messageId);
+      const msgRef = doc(db, "chats", chatId, "messages", messageId);
 
       await updateDoc(msgRef, {
         message: newText,
-        editedAt: new Date()
+        editedAt: serverTimestamp(),
+        edited: true
       });
 
       return { chatId, messageId, newText };
+    } catch (err) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
+
+// Mark messages as read
+export const markMessagesAsRead = createAsyncThunk(
+  "chats/markAsRead",
+  async ({ chatId, userId }, { rejectWithValue }) => {
+    try {
+      // Get all messages in the chat
+      const messagesRef = collection(db, "chats", chatId, "messages");
+      const snapshot = await getDocs(messagesRef);
+      
+      // Update each message to add current user to readBy array
+      const updatePromises = snapshot.docs.map(async (docSnap) => {
+        const messageData = docSnap.data();
+        if (!messageData.readBy?.includes(userId)) {
+          await updateDoc(doc(db, "chats", chatId, "messages", docSnap.id), {
+            readBy: arrayUnion(userId),
+            delivered: true
+          });
+        }
+      });
+
+      await Promise.all(updatePromises);
+      return { chatId, userId };
     } catch (err) {
       return rejectWithValue(err.message);
     }
@@ -173,7 +224,7 @@ const chatsSlice = createSlice({
           state.chats[chatIndex].messages.push(message);
           // Update lastMessage locally too
           state.chats[chatIndex].lastMessage = {
-            text: message.text,
+            message: message.message, // Fixed: use message.message instead of message.text
             senderId: message.senderId,
             createdAt: message.createdAt,
           };

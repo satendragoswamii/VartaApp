@@ -9,52 +9,173 @@ function Sidebar() {
     const [result, setResult] = useState([]);
     const { users } = useSelector((state) => state.users);
     const { currentUser } = useSelector((state) => state.users);
+    const { chats } = useSelector((state) => state.chats);
+
+    // Get users with active chats (including admin chats) and their last messages
+    const usersWithChats = React.useMemo(() => {
+        if (!chats || !currentUser) return [];
+        
+        const chatUserMap = new Map(); // Map user ID to chat data
+        
+        chats.forEach(chat => {
+            // Handle normal chats
+            if (chat.members && chat.members.includes(currentUser.uid)) {
+                chat.members.forEach(memberId => {
+                    if (memberId !== currentUser.uid && memberId !== "admin") {
+                        // Get last message from chat
+                        const lastMessage = chat.messages && chat.messages.length > 0
+                            ? chat.messages[chat.messages.length - 1]
+                            : null;
+                        
+                        chatUserMap.set(memberId, {
+                            lastMessage,
+                            timestamp: lastMessage?.createdAt
+                        });
+                    }
+                });
+            }
+            
+            // Handle admin chats - show "Admin" as a contact
+            if (chat.members && chat.members.includes("admin") && chat.members.includes(currentUser.uid)) {
+                const lastMessage = chat.messages && chat.messages.length > 0
+                    ? chat.messages[chat.messages.length - 1]
+                    : null;
+                    
+                chatUserMap.set("admin", {
+                    lastMessage,
+                    timestamp: lastMessage?.createdAt
+                });
+            }
+        });
+        
+        // Filter users and add their last messages
+        const regularUsers = users
+            .filter(user => user.uid !== currentUser.uid && chatUserMap.has(user.uid))
+            .map(user => ({
+                ...user,
+                lastMessage: chatUserMap.get(user.uid).lastMessage,
+                lastMessageTime: chatUserMap.get(user.uid).timestamp
+            }));
+        
+        // If there are admin chats, add a virtual "Admin" user at the top
+        if (chatUserMap.has("admin")) {
+            const adminData = chatUserMap.get("admin");
+            return [
+                {
+                    uid: "admin",
+                    displayName: "🛡️ VartaApp Admin",
+                    email: "admin@vartaapp.com",
+                    photoURL: "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&s=200",
+                    status: "Official Admin Account",
+                    online: true,
+                    isAdmin: true,
+                    lastMessage: adminData.lastMessage,
+                    lastMessageTime: adminData.timestamp
+                },
+                ...regularUsers
+            ];
+        }
+        
+        // Sort by last message time (most recent first)
+        return regularUsers.sort((a, b) => {
+            const timeA = a.lastMessageTime?.toMillis?.() || 0;
+            const timeB = b.lastMessageTime?.toMillis?.() || 0;
+            return timeB - timeA;
+        });
+    }, [chats, users, currentUser]);
 
     useEffect(() => {
         const timer = setTimeout(() => {
             if (query) {
-                const results = users.filter((user) => user.displayName.toLowerCase().includes(query.toLowerCase()));
+                // Search in all users
+                const results = users.filter((user) => 
+                    user.uid !== currentUser.uid &&
+                    user.displayName.toLowerCase().includes(query.toLowerCase())
+                );
                 setResult(results);
+            } else {
+                setResult([]);
             }
         }, 500);
 
         return () => clearTimeout(timer);
-    }, [query, users])
+    }, [query, users, currentUser])
 
-    return (
-        <div className="w-full md:w-[22rem] bg-zinc-100 border rounded-lg flex flex-col py-1">
-            {/* Search */}
-            <div className="w-full h-[4.5rem] flex justify-center items-center bg-none p-2">
-                <div className="w-full min-w-[20rem] h-[3.3rem] bg-white rounded-lg shadow-lg p-3 flex">
-                    <div className="col-span-1 flex justify-start items-center">
-                        {query ? <GrFormClose className="text-xl" onClick={() => {
-                            setQuery("");
-                            setResult([]);
-                        }} /> : <LuSearch className="text-lg" />}
-                    </div>
-                    <input className="col-span-11 w-full outline-none rounded-sm py-2 px-3"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        type="text" name="search-chats" id="search-chats" placeholder="Search chats" />
-                </div>
-            </div>
-
-            {/* Users list */}
-            <div className="flex-1 overflow-y-auto p-2 space-y-2 custom-scroll">
-                {result.length > 0 ? result.map((el) => (
-                    el.uid !== currentUser.uid && <User
-                        key={el.uid}
-                        user={el}
-                    />
-                )) : users.map((el) => (
-                    el.uid !== currentUser.uid && <User
-                        key={el.uid}
-                        user={el}
-                    />
-                ))}
-            </div>
+  return (
+    <div className="flex-1 flex flex-col bg-white h-full">
+      {/* Search - Mobile friendly design */}
+      <div className="w-full py-3 px-4 bg-gray-50">
+        <div className="w-full h-[42px] bg-white rounded-xl px-4 flex items-center gap-3 border border-gray-200 focus-within:border-green-500 transition-all shadow-sm">
+          <div className="flex items-center">
+            {query ? (
+              <GrFormClose 
+                className="text-xl text-gray-500 cursor-pointer hover:text-gray-700 transition" 
+                onClick={() => {
+                  setQuery("");
+                  setResult([]);
+                }} 
+              />
+            ) : (
+              <LuSearch className="text-lg text-gray-400" />
+            )}
+          </div>
+          <input 
+            className="flex-1 outline-none text-sm text-gray-900 placeholder-gray-500 bg-transparent"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            type="text" 
+            name="search-chats" 
+            id="search-chats" 
+            placeholder="Search or start new chat" 
+          />
         </div>
-    )
+      </div>
+
+      {/* Users list - Improved mobile design */}
+      <div className="flex-1 overflow-y-auto custom-scroll">
+        {/* When searching - show search results */}
+        {query && result.length === 0 && (
+          <div className="p-6 text-center">
+            <p className="text-sm text-gray-500 font-medium mb-1">No contacts found</p>
+            <p className="text-xs text-gray-400">
+              Try searching with a different name
+            </p>
+          </div>
+        )}
+        
+        {/* When not searching - show only contacts/active chats */}
+        {!query && usersWithChats.length === 0 && (
+          <div className="p-6 text-center">
+            <p className="text-sm text-gray-500 font-medium mb-1">No chats yet</p>
+            <p className="text-xs text-gray-400">
+              Search for users to start a conversation
+            </p>
+          </div>
+        )}
+
+        {/* Display users */}
+        {query ? (
+          /* Show search results */
+          result.map((el) => (
+            <User
+              key={el.uid}
+              user={el}
+              lastMessage={null}
+            />
+          ))
+        ) : (
+          /* Show only users with active chats and their last messages */
+          usersWithChats.map((el) => (
+            <User
+              key={el.uid}
+              user={el}
+              lastMessage={el.lastMessage}
+            />
+          ))
+        )}
+      </div>
+    </div>
+  )
 }
 
 export default React.memo(Sidebar);

@@ -2,6 +2,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage"; // Add Firebase Storage
 
 // Your config (from Firebase console)
 const firebaseConfig = {
@@ -19,5 +20,6 @@ const app = initializeApp(firebaseConfig);
 
 // Export what you need
 export const auth = getAuth(app);       // For login/logout
-// export const googleProvider = new GoogleAuthProvider();
+export const googleProvider = new GoogleAuthProvider();
 export const db = getFirestore(app);    // For chat messages
+export const storage = getStorage(app); // For file storage
