@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { Navigate } from "react-router-dom";
 
-import { FiEdit3, FiSearch, FiMoreVertical } from "react-icons/fi";
+import { FiFileText, FiUsers, FiMessageSquare, FiStar, FiImage, FiInfo, FiPlus, FiEdit3, FiSearch, FiMoreVertical } from "react-icons/fi";
 import { BsChatDots } from "react-icons/bs";
 import { FaCog } from "react-icons/fa";
 
@@ -66,6 +66,12 @@ function Home() {
 
     if (!currentUser?.uid) return <Navigate to="/login" replace />;
 
+    const conversation = selectedUser?.uid && chats?.find(chat =>
+        selectedUser.groupId ? chat.id === selectedUser.groupId :
+        chat.type !== "group" && chat.members?.includes(currentUser.uid) && chat.members.includes(selectedUser.uid));
+    const messages = conversation?.messages || [];
+    const files = messages.map(message => message.fileData).filter(Boolean);
+
     return (
         <main className={selectedUser?.uid ? "varta-shell has-chat" : "varta-shell"}>
             {isClicked && (
@@ -87,8 +93,14 @@ function Home() {
                 </div>
             )}
             
+            <nav className="desk-rail" aria-label="Workspace">
+                <BsChatDots className="rail-logo" aria-label="VartaApp" />
+                <button aria-label="Search chats" onClick={() => document.getElementById("search-chats")?.focus()}><FiMessageSquare /></button>
+                <button aria-label="Create group" onClick={() => setClicked(true)}><FiUsers /></button>
+                <button aria-label="Profile settings" onClick={() => setIsClicked(true)}><FaCog /></button>
+            </nav>
             <aside className="varta-inbox" aria-label="Conversations">
-                <header className="mobile-greeting">
+                <div className="desk-new"><button onClick={() => setClicked(true)}><FiPlus />Create New</button></div><header className="mobile-greeting">
                     <div><small>Hello,</small><h1>{currentUserData?.displayName || "Messages"}</h1></div>
                     <button aria-label="Search conversations" aria-expanded={showSearch} onClick={() => setShowSearch(!showSearch)}><FiSearch /></button>
                     <button aria-label="Open profile" onClick={() => setIsClicked(true)}><FiMoreVertical /></button>
@@ -100,7 +112,7 @@ function Home() {
                     </button>
                 </header>
                 <div className="varta-list-title">
-                    <h1>Messages {unreadCount > 0 && <small aria-label={unreadCount + " unread messages"}>{unreadCount}</small>}</h1>
+                    <h1>Chat {unreadCount > 0 && <small aria-label={unreadCount + " unread messages"}>{unreadCount}</small>}</h1>
                     <button onClick={() => setClicked(true)} aria-label="Create group chat" title="Create group chat"><FiEdit3 /></button>
                 </div>
                 <Sidebar showSearch={showSearch} />
@@ -115,6 +127,21 @@ function Home() {
                     </div>
                 )}
             </section>
+            <aside className="desk-profile">
+                <button className="desk-identity" onClick={() => setIsClicked(true)}>
+                    {currentUser.photoURL && <img src={currentUser.photoURL} alt="" />}
+                    <strong>{currentUser.displayName}</strong><small>{currentUser.status}</small>
+                </button>
+                {[
+                    ["Starred Messages", FiStar, messages.filter(m => m.starredBy?.includes(currentUser.uid)).map(m => m.text || m.message || "Message")],
+                    ["Media", FiImage, files.filter(f => (f.type || "").startsWith("image/")).map(f => f.name || "Image")],
+                    ["Files & Docs", FiFileText, files.map(f => f.name || f.fileName || "Attachment")],
+                    ["Information", FiInfo, [selectedUser?.displayName, selectedUser?.status].filter(Boolean)]
+                ].map(([title, Icon, items]) => <details key={title} open={title === "Files & Docs"}>
+                    <summary><Icon />{title}{(title === "Media" || title === "Files & Docs") && " (" + items.length + ")"}</summary>
+                    {items.length ? items.map((item,i) => <p key={i}>{item}</p>) : <p>No items in this conversation.</p>}
+                </details>)}
+            </aside>
         </main>
     );
 }
