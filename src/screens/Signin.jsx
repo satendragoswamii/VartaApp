@@ -4,7 +4,7 @@ import { object, string } from "yup";
 import { useNavigate, NavLink } from "react-router-dom";
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash, FaComments } from "react-icons/fa";
 
-import { signInWithEmailAndPassword, signInWithPopup } from "firebase/auth";
+import { signInWithEmailAndPassword, signInWithPopup, signOut } from "firebase/auth";
 import { auth, googleProvider, db } from "../firebase";
 import { addUser } from "../features/usersSlice";
 import { useDispatch } from "react-redux";
@@ -29,29 +29,22 @@ function Signin() {
     onSubmit: async (values, { setSubmitting, setErrors }) => {
       setIsLoading(true);
       try {
-        // Admin login check
+        const { user } = await signInWithEmailAndPassword(auth, values.email.trim(), values.password);
         if (loginType === "admin") {
-          const storedPassword = localStorage.getItem("adminPassword") || "12345678sg";
-          const adminEmail = "satendragoshwamii@gmail.com";
-          
-          console.log("Admin Login Attempt:");
-          console.log("Entered Email:", values.email);
-          console.log("Expected Email:", adminEmail);
-          console.log("Entered Password:", values.password);
-          console.log("Expected Password:", storedPassword);
-          
-          if (values.email.trim().toLowerCase() === adminEmail.toLowerCase() && values.password === storedPassword) {
-            // Store admin session
-            localStorage.setItem("adminAuth", "true");
-            localStorage.setItem("adminEmail", values.email);
-            navigate("/admin");
-          } else {
-            setErrors({ general: "Invalid admin credentials. Please check email and password." });
+          const token = await user.getIdTokenResult();
+          const profile = await getDoc(doc(db, "users", user.uid));
+          const roles = profile.data()?.roles || {};
+          const permissions = ["isSubAdmin", "canCreateUsers", "canEditUsers", "canDeleteUsers",
+            "canViewChats", "canBroadcast", "canManageRoles"];
+          if (token.claims.admin !== true && !permissions.some(key => roles[key] === true)) {
+            await signOut(auth);
+            setErrors({ general: "This account does not have admin access." });
+            return;
           }
+          localStorage.setItem("adminEmail", user.email);
+          localStorage.setItem("adminAuth", "true");
+          navigate("/admin");
         } else {
-          // Regular user login
-          const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
-          console.log(userCredential.user);
           navigate("/");
         }
       } catch (error) {
@@ -84,7 +77,6 @@ function Signin() {
         }));
       }
 
-      console.log("✅ Google user:", user);
       navigate("/");
     } catch (error) {
       console.error("❌ Google login error:", error.message);
@@ -93,59 +85,14 @@ function Signin() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900 p-4 relative overflow-hidden">
-      {/* Animated Background - matching main app */}
-      <div className="absolute inset-0 opacity-10">
-        {/* Floating chat icons */}
-        {[...Array(6)].map((_, i) => (
-          <div
-            key={`icon-${i}`}
-            className="absolute animate-float"
-            style={{
-              top: Math.random() * 100 + '%',
-              left: Math.random() * 100 + '%',
-              animationDelay: Math.random() * 5 + 's'
-            }}
-          >
-            <svg className="w-10 h-10 text-purple-300" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2Z"/>
-            </svg>
-          </div>
-        ))}
-        
-        {/* Particles */}
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={`particle-${i}`}
-            className="absolute rounded-full bg-white"
-            style={{
-              width: Math.random() * 4 + 1 + 'px',
-              height: Math.random() * 4 + 1 + 'px',
-              top: Math.random() * 100 + '%',
-              left: Math.random() * 100 + '%',
-              animation: `float ${Math.random() * 10 + 5}s infinite ease-in-out`,
-              animationDelay: Math.random() * 5 + 's'
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Login Card */}
-      <div className="relative w-full max-w-md z-10">
-        {/* Glass Effect Card with cream theme */}
-        <div className="bg-gradient-to-br from-[#FAF8F3]/95 to-[#FFF9F0]/95 backdrop-blur-xl shadow-2xl rounded-3xl p-8 md:p-10 border-2 border-purple-200/30">
-          {/* Logo & Title */}
-          <div className="flex flex-col items-center mb-8">
-            <div className="w-20 h-20 bg-gradient-to-br from-purple-600 to-indigo-600 rounded-2xl flex items-center justify-center mb-4 shadow-lg transform hover:scale-105 transition-transform duration-300">
-              <FaComments className="text-white text-4xl" />
-            </div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent mb-2">
-              VartaApp
-            </h1>
-            <p className="text-gray-600 text-sm">Sign in to continue chatting</p>
-          </div>
-
-          <form onSubmit={formik.handleSubmit} className="space-y-5">
+    <main className="varta-auth">
+            <aside className="varta-cover" aria-label="VartaApp">
+                <strong><FaComments aria-hidden="true" /> VartaApp</strong>
+                <div className="varta-art" aria-hidden="true"><i /><i /><i /></div>
+            </aside>
+            <section className="varta-form">
+                <h1>Welcome back</h1>
+                <form onSubmit={formik.handleSubmit} className="space-y-5">
             {/* Login Type Toggle */}
             <div className="flex gap-2 p-1 bg-gray-100 rounded-xl">
               <button
@@ -201,7 +148,7 @@ function Signin() {
                 <input
                   type="email"
                   className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all duration-200 hover:bg-gray-100"
-                  placeholder="you@example.com"
+                  placeholder="Enter your email"
                   {...formik.getFieldProps("email")}
                 />
               </div>
@@ -287,15 +234,10 @@ function Signin() {
               Create an account
             </NavLink>
           </form>
-        </div>
-
-        {/* Footer Text */}
-        <p className="text-center text-white/90 text-xs mt-6 drop-shadow-lg">
-          By signing in, you agree to our Terms of Service and Privacy Policy
-        </p>
-      </div>
-    </div>
-  );
+            </section>
+        </main>
+    );
 }
 
 export default Signin;
+
