@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { Navigate } from "react-router-dom";
 
-import { FiEdit3 } from "react-icons/fi";
+import { FiEdit3, FiSearch, FiMoreVertical } from "react-icons/fi";
 import { BsChatDots } from "react-icons/bs";
 import { FaCog } from "react-icons/fa";
 
@@ -13,6 +13,7 @@ import GroupChatForm from "./GroupChatForm";
 import AdminDashboard from "./AdminDashboard";
 
 function Home() {
+    const [showSearch, setShowSearch] = useState(false);
     const [isClicked, setIsClicked] = useState(false);
     const [clicked, setClicked] = useState(false);
     const [showAdminDashboard, setShowAdminDashboard] = useState(false);
@@ -87,6 +88,11 @@ function Home() {
             )}
             
             <aside className="varta-inbox" aria-label="Conversations">
+                <header className="mobile-greeting">
+                    <div><small>Hello,</small><h1>{currentUserData?.displayName || "Messages"}</h1></div>
+                    <button aria-label="Search conversations" aria-expanded={showSearch} onClick={() => setShowSearch(!showSearch)}><FiSearch /></button>
+                    <button aria-label="Open profile" onClick={() => setIsClicked(true)}><FiMoreVertical /></button>
+                </header>
                 <header className="varta-brandbar">
                     <strong><BsChatDots aria-hidden="true" /> VartaApp</strong>
                     <button onClick={() => setIsClicked(true)} aria-label="Open profile">
@@ -97,7 +103,8 @@ function Home() {
                     <h1>Messages {unreadCount > 0 && <small aria-label={unreadCount + " unread messages"}>{unreadCount}</small>}</h1>
                     <button onClick={() => setClicked(true)} aria-label="Create group chat" title="Create group chat"><FiEdit3 /></button>
                 </div>
-                <Sidebar />
+                <Sidebar showSearch={showSearch} />
+                <button className="mobile-compose" onClick={() => setClicked(true)} aria-label="Create group chat"><BsChatDots /></button>
             </aside>
             <section className="varta-detail" aria-label="Conversation">
                 {selectedUser?.uid ? <ChatContainer currentUser={currentUser} selectedUser={selectedUser} /> : (
