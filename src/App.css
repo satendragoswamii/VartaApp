@@ -185,3 +185,26 @@
   .varta-form { margin: auto; padding-block: 2rem; }
   .varta-shell input, .varta-auth input { font-size: 16px; }
 }
+
+.mobile-greeting,.mobile-filters,.mobile-rows,.mobile-compose{display:none}
+.varta-inbox>.flex-1{min-height:0}
+@media(max-width:767px){
+.varta-shell{--violet:#5748cf;color:#211f32}
+.varta-inbox{position:relative;border:0}
+.varta-inbox>.varta-brandbar,.varta-inbox>.varta-list-title{display:none}
+.mobile-greeting{display:flex;align-items:center;gap:.5rem;padding:max(1.6rem,env(safe-area-inset-top)) 1.4rem 1rem}
+.mobile-greeting div{flex:1;min-width:0}.mobile-greeting small{color:#686473}.mobile-greeting h1{font-size:1.55rem;font-weight:700;overflow-wrap:anywhere}
+.mobile-greeting button{display:grid;place-items:center;border:1px solid #bcb7c9;border-radius:50%;width:44px;height:44px;color:#4d4194}
+.mobile-filters{display:flex;margin:.2rem 1.25rem .75rem;padding:3px;border-radius:3rem;background:#f1f0f4}
+.mobile-filters button{flex:1;border-radius:inherit;min-height:42px;color:#625c6f;font-size:.875rem}
+.mobile-filters [aria-pressed=true]{background:var(--violet);color:white}
+.mobile-rows{display:block;overflow-y:auto;padding:0 .3rem 5rem}.mobile-rows>div{padding-block:1.05rem;border:0}.mobile-rows>p{text-align:center;color:#686473;padding:2rem}
+.mobile-compose{display:grid;place-items:center;position:absolute;right:1.25rem;bottom:max(1.25rem,env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--violet);color:white;box-shadow:0 5px 16px #33268433;font-size:1.4rem}
+.varta-thread,.varta-thread>div:first-child{background:var(--violet)}
+.varta-thread>div:first-child{box-shadow:none;padding-top:max(1rem,env(safe-area-inset-top))}
+.varta-thread .items-end>.group{background:white;color:#292340;border-radius:1.1rem .25rem 1.1rem 1.1rem}
+.varta-thread .items-start>.group{background:#7365d9;color:white;border:0;border-radius:.25rem 1.1rem 1.1rem}
+.varta-thread .items-start>.group .text-gray-500{color:#f0edff}
+.varta-thread>div:has(>input){background:transparent;padding:.75rem 1rem max(.9rem,env(safe-area-inset-bottom))}
+.varta-thread button[aria-label="Send message"]{background:white;color:var(--violet);width:44px;height:44px;display:grid;place-items:center}
+}
