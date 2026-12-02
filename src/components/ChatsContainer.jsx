@@ -8,6 +8,9 @@ export default function ChatContainer({ currentUser, selectedUser }) {
 
   // ✅ Find the chat between these two users (if it exists)
   const chatData = useMemo(() => {
+    if (selectedUser.groupId) {
+      return chats.find(chat => chat.id === selectedUser.groupId && chat.members?.includes(currentUser.uid)) || null;
+    }
     // Handle admin chats specially
     if (selectedUser.uid === "admin") {
       const adminChatId = `admin_chat_${currentUser.uid}`;

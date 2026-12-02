@@ -79,29 +79,14 @@ function Signup() {
     };
 
     return (
-        <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-4">
-            {/* Animated Background Orbs */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
-                <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-pink-300/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
-            </div>
-
-            {/* Signup Card */}
-            <div className="relative w-full max-w-md">
-                {/* Glass Effect Card */}
-                <div className="bg-white/95 backdrop-blur-xl shadow-2xl rounded-3xl p-8 md:p-10 border border-white/20 max-h-[90vh] overflow-y-auto">
-                    {/* Logo & Title */}
-                    <div className="flex flex-col items-center mb-6">
-                        <div className="w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center mb-4 shadow-lg transform hover:scale-105 transition-transform duration-300">
-                            <FaComments className="text-white text-4xl" />
-                        </div>
-                        <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-2">
-                            Join VartaApp
-                        </h1>
-                        <p className="text-gray-500 text-sm">Create your account to start chatting</p>
-                    </div>
-
-                    <form className="space-y-4" onSubmit={formik.handleSubmit}>
+        <main className="varta-auth">
+            <aside className="varta-cover" aria-label="VartaApp">
+                <strong><FaComments aria-hidden="true" /> VartaApp</strong>
+                <div className="varta-art" aria-hidden="true"><i /><i /><i /></div>
+            </aside>
+            <section className="varta-form">
+                <h1>Create your account</h1>
+                <form className="space-y-4" onSubmit={formik.handleSubmit}>
                         {/* Username Input */}
                         <div className="relative">
                             <label className="text-sm font-semibold text-gray-700 mb-2 block">
@@ -241,15 +226,10 @@ function Signup() {
                             Sign in instead
                         </NavLink>
                     </form>
-                </div>
-
-                {/* Footer Text */}
-                <p className="text-center text-white/80 text-xs mt-6">
-                    By creating an account, you agree to our Terms of Service and Privacy Policy
-                </p>
-            </div>
-        </div>
+            </section>
+        </main>
     );
 }
 
 export default Signup;
+

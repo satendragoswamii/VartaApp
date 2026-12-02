@@ -4,7 +4,8 @@ import { LuSearch } from "react-icons/lu";
 import { GrFormClose } from "react-icons/gr";
 import User from './User';
 
-function Sidebar() {
+function Sidebar({ showSearch = false }) {
+    const [filter, setFilter] = useState("All Chats");
     const [query, setQuery] = useState("");
     const [result, setResult] = useState([]);
     const { users } = useSelector((state) => state.users);
@@ -101,10 +102,18 @@ function Sidebar() {
         return () => clearTimeout(timer);
     }, [query, users, currentUser])
 
+    const groups = (chats || []).filter(chat => chat.type === "group" && chat.members?.includes(currentUser?.uid)).map(chat => ({
+        uid: chat.id, groupId: chat.id, displayName: chat.groupName, photoURL: chat.groupPhotoURL,
+        lastMessage: chat.messages?.at(-1)
+    }));
+    const contacts = (users || []).filter(user => user.uid !== currentUser?.uid);
+    const mobileRows = filter === "Groups" ? groups : filter === "Contacts" || query ? contacts : usersWithChats;
+    const matchingRows = mobileRows.filter(row => (row.displayName || "").toLowerCase().includes(query.trim().toLowerCase()));
+
   return (
     <div className="flex-1 flex flex-col bg-white h-full">
       {/* Search - Mobile friendly design */}
-      <div className="w-full py-3 px-4 bg-gray-50">
+      <div className={(showSearch ? "" : "hidden md:block ") + "w-full py-3 px-4 bg-gray-50"}>
         <div className="w-full h-[42px] bg-white rounded-xl px-4 flex items-center gap-3 border border-gray-200 focus-within:border-green-500 transition-all shadow-sm">
           <div className="flex items-center">
             {query ? (
@@ -131,8 +140,14 @@ function Sidebar() {
         </div>
       </div>
 
-      {/* Users list - Improved mobile design */}
-      <div className="flex-1 overflow-y-auto custom-scroll">
+      <nav className="mobile-filters" aria-label="Conversation filters">
+        {["All Chats", "Groups", "Contacts"].map(label => <button key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>{label}</button>)}
+      </nav>
+      <div className="mobile-rows">
+        {matchingRows.map(row => <User key={row.uid} user={row} lastMessage={row.lastMessage} />)}
+        {!matchingRows.length && <p>{query ? "No matches" : filter === "Groups" ? "No group chats yet" : filter === "Contacts" ? "No contacts yet" : "No chats yet"}</p>}
+      </div>
+      <div className="hidden md:block flex-1 overflow-y-auto custom-scroll">
         {/* When searching - show search results */}
         {query && result.length === 0 && (
           <div className="p-6 text-center">

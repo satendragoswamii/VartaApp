@@ -97,10 +97,10 @@ function Chats({ currentUser, selectedUser, chatData }) {
   const isMobile = window.innerWidth < 768;
 
   return (
-    <div className="flex-1 flex flex-col bg-gradient-to-br from-[#F5F1E8] via-[#FAF8F3] to-[#FFF9F0] relative overflow-hidden h-full">
+    <div className="varta-thread flex-1 flex flex-col relative overflow-hidden h-full">
       {/* Chat Header - Same design for both mobile and PC */}
       <div className="relative z-10 w-full flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-slate-800 via-slate-900 to-gray-900 text-white shadow-xl flex-shrink-0">
-        <button className="block md:hidden text-xl hover:bg-white/10 p-2 rounded-full transition" onClick={() => {
+        <button aria-label="Back to messages" className="block md:hidden text-xl hover:bg-white/10 p-2 rounded-full transition" onClick={() => {
           // On mobile, go back to the chat list
           dispatch(selectUser({}));
           navigate("/");
@@ -185,7 +185,7 @@ function Chats({ currentUser, selectedUser, chatData }) {
             }}
           />
           <button
-            className="bg-[#25D366] hover:bg-[#128C7E] p-2.5 md:p-3 rounded-full text-white shadow-md transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+            aria-label="Send message" className="bg-[#137969] hover:bg-[#128C7E] p-2.5 md:p-3 rounded-full text-white shadow-md transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleClick}
             disabled={!text.trim()}
           >
