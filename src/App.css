@@ -115,3 +115,73 @@
     min-width: 44px;
   }
 }
+
+/* Inbox and conversation share one mounted layout across breakpoints. */
+.varta-shell, .varta-auth {
+  --ink: #173d36;
+  --pine: #126453;
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--ink);
+}
+.varta-shell {
+  display: grid;
+  grid-template-columns: clamp(18rem, 30vw, 26rem) minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.varta-inbox, .varta-detail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.varta-inbox { background: white; border-right: 1px solid #d6e3db; }
+.varta-inbox > :last-child { min-height: 0; }
+.varta-brandbar, .varta-list-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 2vw, 2rem);
+}
+.varta-brandbar { background: #113e38; color: #e9fff0; padding-top: max(1rem, env(safe-area-inset-top)); }
+.varta-brandbar strong, .varta-cover strong { display: flex; align-items: center; gap: .65rem; font-weight: 750; letter-spacing: -.04em; font-size: 1.4rem; }
+.varta-brandbar button, .varta-list-title button {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: 50%; cursor: pointer; background: #ffffff18;
+}
+.varta-list-title button { color: var(--pine); background: #ddf0e6; }
+.varta-list-title h1 { display: flex; gap: .6rem; align-items: center; font-size: 1.65rem; font-weight: 700; letter-spacing: -.045em; }
+.varta-list-title small { font: 600 .8rem system-ui; color: #fff; background: var(--pine); border-radius: 1rem; padding: .2rem .5rem; }
+.varta-detail { background: radial-gradient(ellipse at center, #f9faf3, #e6efe8); }
+.varta-welcome { margin: auto; padding: 2rem; text-align: center; }
+.varta-emblem { margin: 0 auto 2rem; display: grid; place-items: center; width: 6rem; height: 6rem; border-radius: 32% 32% 32% 8%; background: #c5e8d3; box-shadow: 10px -10px #e1edc0; font-size: 2.3rem; }
+.varta-welcome h2, .varta-form h1 { font: 500 clamp(2rem, 4vw, 3.7rem)/1.08 Georgia, serif; letter-spacing: -.05em; }
+.varta-welcome p { color: #52675c; margin-top: .8rem; }
+.varta-thread { background: #f1f5ef; }
+.varta-thread > div:first-child { background: #194b42; }
+.varta-thread > div:last-child { padding-bottom: max(.6rem, env(safe-area-inset-bottom)); }
+.varta-thread input { min-width: 0; }
+.varta-auth { display: grid; grid-template-columns: minmax(16rem, .9fr) minmax(0, 1fr); min-height: 100dvh; background: #fafbf6; }
+.varta-cover { position: relative; overflow: hidden; background: #113e38; color: #ecf8e7; padding: clamp(2rem, 5vw, 5rem); display: flex; flex-direction: column; justify-content: center; }
+.varta-cover strong { position: absolute; top: 2rem; left: 2rem; }
+.varta-art { width: min(100%, 26rem); aspect-ratio: 1; position: relative; margin: auto; }
+.varta-art i { position: absolute; width: 66%; height: 43%; border-radius: 3rem 3rem 3rem .4rem; background: #afe7be; transform: rotate(-9deg); top: 17%; left: 3%; }
+.varta-art i:nth-child(2) { top: 43%; left: 32%; background: #efd698; transform: rotate(12deg) scaleX(-1); }
+.varta-art i:last-child { top: 61%; left: 49%; width: .7rem; height: .7rem; background: #3b5442; border-radius: 50%; transform: rotate(12deg); box-shadow: 1.45rem 0 #3b5442, 2.9rem 0 #3b5442; }
+.varta-form { margin: auto; width: min(100%, 32rem); padding: 3rem clamp(1.25rem, 4vw, 3rem); }
+.varta-form h1 { margin-bottom: 2rem; }
+.varta-form button[type=submit] { background: var(--pine); }
+.varta-form a { color: var(--pine); }
+.varta-auth :focus-visible, .varta-shell :focus-visible { outline: 3px solid #3fa786; outline-offset: 2px; }
+@media (max-width: 767px) {
+  .varta-shell { grid-template-columns: minmax(0, 1fr); }
+  .varta-detail, .varta-shell.has-chat .varta-inbox { display: none; }
+  .varta-shell.has-chat .varta-detail { display: flex; }
+  .varta-auth { display: flex; flex-direction: column; }
+  .varta-cover { padding: max(1.15rem, env(safe-area-inset-top)) 1.5rem 1.15rem; }
+  .varta-cover strong { position: static; }
+  .varta-art { display: none; }
+  .varta-form { margin: auto; padding-block: 2rem; }
+  .varta-shell input, .varta-auth input { font-size: 16px; }
+}
